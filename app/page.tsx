@@ -7,27 +7,27 @@ const stages = [
   },
   {
     number: "02",
-    title: "Plan",
-    copy: "A human or the optional Factory agent reads the brief and proposes a small, testable plan.",
+    title: "Develop",
+    copy: "A local Codex worker claims approved work, edits a disposable checkout and opens a draft pull request.",
     tone: "purple",
   },
   {
     number: "03",
-    title: "Build",
-    copy: "The coding run works in an isolated branch with a strict budget and bounded tool access.",
+    title: "Verify",
+    copy: "GitHub-hosted CI builds, lints and tests the proposed change away from the local worker.",
     tone: "coral",
   },
   {
     number: "04",
-    title: "Verify",
-    copy: "Deterministic checks—not the agent—decide whether the change is fit to hand back.",
+    title: "Review",
+    copy: "A separate read-only Codex pass posts review comments. A human still owns the merge.",
     tone: "green",
   },
 ];
 
 const signals = [
   ["QUEUE", "OPEN"],
-  ["COPILOT", "OPTIONAL"],
+  ["CODEX", "LOCAL"],
   ["TEST GATE", "ARMED"],
 ];
 

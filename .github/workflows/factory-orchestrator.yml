@@ -1,0 +1,116 @@
+name: Factory orchestrator
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage-agent:
+    name: 1 · Triage agent
+    if: github.event.label.name == 'agent:ready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      accepted: ${{ steps.gate.outputs.accepted }}
+    steps:
+      - name: Check the maintainer gate and issue quality
+        id: gate
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const labels = new Set(context.payload.issue.labels.map((label) => label.name));
+            const accepted = labels.has("status:triaged") && !labels.has("needs:clarification");
+            core.setOutput("accepted", accepted ? "true" : "false");
+
+            if (!accepted) {
+              await github.rest.issues.removeLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                name: "agent:ready",
+              }).catch((error) => {
+                if (error.status !== 404) throw error;
+              });
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: "🐘 **Triage station stopped.** The issue must be triaged and have its clarification request resolved before agent execution can be queued.",
+              });
+            }
+
+  development-agent:
+    name: 2 · Queue development agent
+    needs: triage-agent
+    if: needs.triage-agent.outputs.accepted == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Move the approved issue to the local worker queue
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const definitions = {
+              "agent:queued": ["1d76db", "Approved work waiting for the local development agent"],
+              "agent:running": ["fbca04", "Local development agent is working"],
+              "agent:failed": ["d73a4a", "An agent station needs maintainer attention"],
+              "agent:pr-open": ["0e8a16", "Development agent opened a pull request"],
+              "agent:review-ready": ["5319e7", "CI passed and the pull request is queued for agent review"],
+              "agent:review-running": ["d4c5f9", "Local review agent is working"],
+              "agent:reviewed": ["006b75", "Local review agent posted a review"],
+            };
+
+            for (const [name, [color, description]] of Object.entries(definitions)) {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name,
+                color,
+                description,
+              }).catch(async (error) => {
+                if (error.status !== 422) throw error;
+                await github.rest.issues.updateLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name,
+                  color,
+                  description,
+                });
+              });
+            }
+
+            await github.rest.issues.removeLabel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              name: "agent:ready",
+            }).catch((error) => {
+              if (error.status !== 404) throw error;
+            });
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ["agent:queued"],
+            });
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: [
+                "## 🏭 Factory run",
+                "",
+                "| Station | State |",
+                "| --- | --- |",
+                "| 1 · Triage | ✅ Accepted by maintainer gate |",
+                "| 2 · Development | ⏳ Waiting for the local Codex worker |",
+                "| 3 · CI | Not started |",
+                "| 4 · Review | Not started |",
+                "",
+                "The worker runs in a disposable checkout and will open a draft pull request. It cannot merge.",
+              ].join("\n"),
+            });

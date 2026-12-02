@@ -10,9 +10,12 @@
     "build": "next build",
     "build:pages": "next build",
     "start": "next dev",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:factory": "node --test tests/factory-worker.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "check": "npm run lint && npm test"
+    "check": "npm run lint && npm test",
+    "factory:worker": "node factory/worker.mjs",
+    "factory:once": "node factory/worker.mjs --once"
   },
   "dependencies": {
     "next": "^16.5.0",

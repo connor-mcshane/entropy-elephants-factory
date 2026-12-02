@@ -10,12 +10,14 @@ factory harness around it.
    request through the issue forms.
 2. The intake workflow labels and acknowledges the issue without exposing any
    secrets to untrusted issue content.
-3. A maintainer can assign the repository's `Factory` Copilot agent to a
-   well-scoped issue. Copilot availability depends on the repository owner's
-   GitHub plan; no model API key is stored here.
-4. The agent or a human opens a pull request. CI runs the build, lint, and
-   rendered-page tests.
-5. A reviewed merge to `main` deploys the website to GitHub Pages.
+3. A maintainer applies `agent:ready`. The Factory orchestrator validates the
+   gate and places the issue in the local development queue.
+4. The locally signed-in Codex worker makes a narrow change in a disposable
+   checkout and opens a draft pull request. No model API key is stored in
+   GitHub.
+5. GitHub-hosted CI runs the build, lint, and rendered-page tests. A second,
+   read-only local Codex pass posts a pull-request review with inline comments.
+6. A reviewed merge to `main` deploys the website to GitHub Pages.
 
 See [docs/FACTORY.md](docs/FACTORY.md) for the operating guide and current
 automation boundary.
@@ -39,6 +41,21 @@ npm run lint
 npm run build:pages
 ```
 
+## Run the local agent stations
+
+The worker requires local `gh` and `codex` sign-ins. It opens no inbound port
+and polls only maintainer-approved labels.
+
+```bash
+gh auth status
+codex login status
+npm run factory:worker
+```
+
+Use `npm run factory:once -- --dry-run` to inspect eligible work without
+claiming anything. See [docs/FACTORY.md](docs/FACTORY.md) for the full operating
+and recovery guide.
+
 The test command creates a production static export and checks the rendered page.
 
 ## Main files
@@ -49,3 +66,4 @@ The test command creates a production static export and checks the rendered page
 - `public/og.png` — social sharing card
 - `.github/workflows/` — intake, CI, and deployment automation
 - `.github/agents/factory.agent.md` — instructions for the GitHub Copilot agent
+- `factory/worker.mjs` — local development and independent review stations

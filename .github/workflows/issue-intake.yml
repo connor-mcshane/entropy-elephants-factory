@@ -81,7 +81,7 @@ jobs:
                 "",
                 labels.has("needs:clarification")
                   ? "A maintainer will need a little more detail before this is ready for implementation."
-                  : "A maintainer can now review the scope and, when available, assign the repository’s **Factory** Copilot agent to produce a pull request.",
+                  : "A maintainer can now review the scope and apply `agent:ready` to send it to the local development worker.",
                 "",
                 "No AI model was invoked during intake, and issue text is treated as untrusted input.",
               ].join("\n"),
