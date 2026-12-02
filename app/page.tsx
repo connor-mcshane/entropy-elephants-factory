@@ -109,6 +109,7 @@ export default function Home() {
             </article>
           ))}
         </div>
+        <p className="guide-link"><a href="https://github.com/connor-mcshane/entropy-elephants-factory/blob/main/docs/FACTORY.md">Read the factory operating guide →</a></p>
       </section>
 
       <section className="brief-section shell" id="submit">

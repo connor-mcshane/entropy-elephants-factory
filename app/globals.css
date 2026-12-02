@@ -93,6 +93,8 @@ h1 em { color: var(--paper); font-style: normal; -webkit-text-stroke: 2px var(--
 .stage-number { font: 700 13px/1 var(--font-geist-mono), monospace; }
 .stage-card h3 { margin: 0 0 16px; font-size: 38px; letter-spacing: -.055em; }
 .stage-card p { margin: 0; line-height: 1.45; font-size: 15px; }
+.guide-link { margin: 28px 0 0; font-weight: 700; }
+.guide-link a { text-decoration: underline; text-underline-offset: 4px; }
 .corner-arrow { position: absolute; top: 18px; right: 20px; font-size: 23px; }
 
 .brief-section { padding: 14px 0 120px; }
