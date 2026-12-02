@@ -359,7 +359,9 @@ async function processReview(options, pullRequest) {
   let workspace;
   try {
     workspace = await cloneRepository(options.repository, `entropy-elephants-review-${pullRequest.number}-`);
-    await run("gh", ["pr", "checkout", String(pullRequest.number), "--repo", options.repository], { cwd: workspace.checkout });
+    const reviewBranch = `factory-review-${pullRequest.number}`;
+    await run("git", ["fetch", "origin", `pull/${pullRequest.number}/head:${reviewBranch}`], { cwd: workspace.checkout });
+    await run("git", ["switch", reviewBranch], { cwd: workspace.checkout });
     await run("git", ["fetch", "origin", pullRequest.baseRefName], { cwd: workspace.checkout });
 
     const schemaPath = path.join(workspace.temporaryRoot, "review-schema.json");
