@@ -8,7 +8,7 @@ const stages = [
   {
     number: "02",
     title: "Plan",
-    copy: "Claude reads the brief and codebase, then writes a small, testable implementation plan.",
+    copy: "A human or the optional Factory agent reads the brief and proposes a small, testable plan.",
     tone: "purple",
   },
   {
@@ -27,9 +27,11 @@ const stages = [
 
 const signals = [
   ["QUEUE", "OPEN"],
-  ["CLAUDE", "READY"],
+  ["COPILOT", "OPTIONAL"],
   ["TEST GATE", "ARMED"],
 ];
+
+const issueUrl = "https://github.com/connor-mcshane/entropy-elephants-factory/issues/new/choose";
 
 export default function Home() {
   return (
@@ -42,7 +44,7 @@ export default function Home() {
         <nav aria-label="Main navigation">
           <a href="#pipeline">Pipeline</a>
           <a href="#guardrails">Guardrails</a>
-          <a className="nav-cta" href="#submit">Submit a task ↗</a>
+          <a className="nav-cta" href={issueUrl}>Submit a task ↗</a>
         </nav>
       </header>
 
@@ -55,7 +57,7 @@ export default function Home() {
             Meet the small software factory run by Entropy Elephants.
           </p>
           <div className="hero-actions">
-            <a className="button primary" href="#submit">Feed the factory <span>↗</span></a>
+            <a className="button primary" href={issueUrl}>Feed the factory <span>↗</span></a>
             <a className="button secondary" href="#pipeline">See how it works <span>↓</span></a>
           </div>
         </div>
@@ -125,7 +127,7 @@ export default function Home() {
           </div>
           <div className="brief-footer">
             <p>Anyone can submit. Maintainers control what executes.</p>
-            <span>GITHUB ISSUES →</span>
+            <a href={issueUrl}>GITHUB ISSUES →</a>
           </div>
         </div>
       </section>
@@ -137,7 +139,7 @@ export default function Home() {
         </div>
         <div className="guardrail-list">
           <div><span>01</span><p><strong>Public inbox, gated execution.</strong> Anyone can propose work. Only labelled issues enter the machine.</p></div>
-          <div><span>02</span><p><strong>Bounded Claude runs.</strong> Every station has a turn limit, a spending ceiling and the minimum tools it needs.</p></div>
+          <div><span>02</span><p><strong>Bounded agent runs.</strong> Agent work is scoped to one issue, one branch and the minimum tools it needs.</p></div>
           <div><span>03</span><p><strong>Humans own the merge.</strong> The factory prepares evidence and a branch. A person makes the final call.</p></div>
         </div>
       </section>

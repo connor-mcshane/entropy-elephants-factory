@@ -10,6 +10,9 @@ test("exports the Entropy Elephants landing page", async () => {
   assert.match(html, /Four stations/);
   assert.match(html, /Built-in brakes/i);
   assert.match(html, /og\.png/);
+  assert.match(html, /github\.com\/connor-mcshane\/entropy-elephants-factory\/issues\/new\/choose/);
+  assert.match(html, /COPILOT/);
+  assert.doesNotMatch(html, /CLAUDE.*READY/i);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });
 
