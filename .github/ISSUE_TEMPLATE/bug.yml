@@ -1,0 +1,38 @@
+name: Bug report
+description: Report something that is broken or behaving unexpectedly.
+title: "[Bug]: "
+labels: ["factory:incoming", "type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include credentials, private data, or secrets.
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include the page, browser, and visible behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. See...
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I have not included credentials, private data, or secrets.
+          required: true

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Factory operating guide
+    url: https://github.com/connor-mcshane/entropy-elephants-factory/blob/main/docs/FACTORY.md
+    about: See what the factory automates and how agent work is started.

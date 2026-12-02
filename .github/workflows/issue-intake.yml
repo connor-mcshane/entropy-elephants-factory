@@ -1,0 +1,88 @@
+name: Issue intake
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Classify and acknowledge issue
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const text = `${issue.title}\n${issue.body || ""}`.toLowerCase();
+            const labels = new Set(["status:triaged"]);
+
+            const rules = [
+              ["type:bug", /\b(bug|broken|error|fail|wrong|regression)\b/],
+              ["type:feature", /\b(feature|request|add|new|enhance|improve)\b/],
+              ["area:content", /\b(content|copy|wording|text|spelling)\b/],
+              ["area:design", /\b(design|style|css|layout|mobile|responsive|accessibility|a11y)\b/],
+            ];
+
+            for (const [label, pattern] of rules) {
+              if (pattern.test(text)) labels.add(label);
+            }
+
+            if ((issue.body || "").trim().length < 80) {
+              labels.add("needs:clarification");
+            }
+
+            const definitions = {
+              "status:triaged": ["0e8a16", "Factory intake has classified this issue"],
+              "type:bug": ["d73a4a", "Something is not working"],
+              "type:feature": ["a2eeef", "New or improved behaviour"],
+              "area:content": ["0075ca", "Copy or content change"],
+              "area:design": ["5319e7", "Visual, responsive, or accessibility change"],
+              "needs:clarification": ["fbca04", "More detail is needed before implementation"],
+            };
+
+            for (const label of labels) {
+              const [color, description] = definitions[label];
+              try {
+                await github.rest.issues.getLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label,
+                });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label,
+                  color,
+                  description,
+                });
+              }
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels: [...labels],
+            });
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: [
+                "🐘 **Factory intake complete.** This issue has been classified automatically.",
+                "",
+                labels.has("needs:clarification")
+                  ? "A maintainer will need a little more detail before this is ready for implementation."
+                  : "A maintainer can now review the scope and, when available, assign the repository’s **Factory** Copilot agent to produce a pull request.",
+                "",
+                "No AI model was invoked during intake, and issue text is treated as untrusted input.",
+              ].join("\n"),
+            });

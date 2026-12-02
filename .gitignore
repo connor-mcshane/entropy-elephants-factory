@@ -18,6 +18,9 @@
 /.vinext/
 /out/
 
+# local Sites/Cloudflare deployment state
+/.openai/
+
 # misc
 .DS_Store
 *.pem

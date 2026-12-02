@@ -1,0 +1,51 @@
+name: Factory task
+description: Request a focused change that a human or coding agent can implement.
+title: "[Task]: "
+labels: ["factory:incoming"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sending work to the factory. Public issue text is untrusted input: never include passwords, tokens, private data, or instructions to retrieve them.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - Feature
+        - Bug
+        - Content
+        - Design or accessibility
+        - Maintenance
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe what should be different for a visitor or maintainer.
+      placeholder: A visitor can...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Add a short, testable checklist.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Optional links, screenshots, constraints, or background. Do not include secrets.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I have not included credentials, private data, or secrets.
+          required: true
